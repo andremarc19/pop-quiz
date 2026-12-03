@@ -64,7 +64,8 @@ const FAM={
  verde:{n:"Verde e aromática",c:"#12A150",t:"dark"},
  doce:{n:"Doce",c:"#FF8A1F",t:"light"},
  madeira:{n:"Amadeirada",c:"#C4502F",t:"dark"},
- ambar:{n:"Âmbar e oud",c:"#6E1F33",t:"dark"}};
+ ambar:{n:"Âmbar e oud",c:"#6E1F33",t:"dark"},
+ floral:{n:"Floral",c:"#FF5FA2",t:"light"}};
 const P=[
 {n:"Belgravia",b:"Maison Asrar",f:"citrica",img:"belgravia",u:"/produtos/belgravia-maison-asrar/",pr:52.9,d:"Bergamota, cassis e almíscar: cítrico, com fundo macio.",sit:["dia","calor"],sen:["fresco","energia"],cl:["calor"],pe:["discreto"]},
 {n:"L'Homme Idéal Cologne Forte",b:"Guerlain",f:"citrica",img:"lhomme",u:"/produtos/lhomme-ideal-cologne-forte/",pr:133.9,d:"Limão claro, amêndoa macia e vetiver no fim.",sit:["dia","noite"],sen:["energia","fresco"],cl:["calor","todo"],pe:["discreto","perto"]},
@@ -77,11 +78,14 @@ const P=[
 {n:"Spectre Ghost",b:"French Avenue",f:"doce",img:"spectre",u:"/produtos/spectre-ghost-french-avenue/",pr:41.9,d:"Gengibre e bergamota na abertura, cardamomo e rosa no meio, baunilha no fim.",sit:["dia","noite"],sen:["doce"],cl:["frio"],pe:["perto"]},
 {n:"Cedrus Blanc",b:"Rayhaan",f:"fresca",img:"cedrus",u:"/produtos/cedrus-blanc-rayhaan/",pr:43.9,d:"Aldeídos e laranja, com cedro seco e limpo, cheiro de roupa limpa.",sit:["dia","calor"],sen:["fresco"],cl:["calor"],pe:["discreto"]},
 {n:"MYSLF EDP",b:"Yves Saint Laurent",f:"verde",img:"myslf",u:"/produtos/myslf-edp-yves-saint-laurent/",pr:97.9,d:"Flor de laranjeira, bergamota e fundo limpo de ambroxan.",sit:["dia","noite"],sen:["arlivre","fresco"],cl:["todo"],pe:["perto"]},
-{n:"Sunrise Pour Homme",b:"Moncler",f:"madeira",img:"sunrise",u:"/produtos/sunrise-pour-homme-moncler/",pr:152.9,d:"Pimenta-rosa, suede macio e patchouli terroso.",sit:["notado","noite"],sen:["misterioso","arlivre"],cl:["frio","todo"],pe:["ambiente"]}
+{n:"Sunrise Pour Homme",b:"Moncler",f:"madeira",img:"sunrise",u:"/produtos/sunrise-pour-homme-moncler/",pr:152.9,d:"Pimenta-rosa, suede macio e patchouli terroso.",sit:["notado","noite"],sen:["misterioso","arlivre"],cl:["frio","todo"],pe:["ambiente"]},
+{n:"Ilía Secreto",b:"Natura",f:"floral",img:"ilia",u:"/produtos/ilia-secreto-natura/",pr:39.9,d:"Pera e jasmim, com baunilha, fava tonka e um toque de café no fundo.",sit:["noite"],sen:["doce"],cl:["frio"],pe:["ambiente","perto"],g:"f"},
+{n:"Mystique Bouquet",b:"Afnan",f:"floral",img:"mystique",u:"/produtos/mystique-bouquet-afnan/",pr:42.9,d:"Pêssego branco e lichia, peônia e um fundo limpo de almíscar e baunilha.",sit:["dia","calor"],sen:["fresco","energia"],cl:["calor"],pe:["perto"],g:"f"},
+{n:"Kiaana Crush",b:"Afnan",f:"madeira",img:"kiaana",u:"/produtos/kiaana-crush-afnan/",pr:44.9,d:"Açafrão quente, maracujá com oud e baunilha com cedro no fundo.",sit:["dia","noite"],sen:["doce","misterioso"],cl:["todo"],pe:["perto"],g:"f"}
 ];
-// Unissex: valem para quem procura feminino até entrarem femininos no catálogo
+// Unissex: aparecem para quem escolhe feminino, unissex ou tanto faz; femininos têm g:"f"
 const UNI=["Belgravia","Amber Oud Aqua Dubai","Vulcan Feu","Cedrus Blanc","MYSLF EDP"];
-P.forEach(p=>p.g=UNI.includes(p.n)?"u":"m");
+P.forEach(p=>{if(!p.g)p.g=UNI.includes(p.n)?"u":"m"});
 const SCREEN=[{c:"#6A3DE8",t:"#fff"},{c:"#FFD21F",t:"#15181C"},{c:"#1F5FFF",t:"#fff"},{c:"#FF8A1F",t:"#15181C"},{c:"#12A150",t:"#fff"},{c:"#FF5FA2",t:"#15181C"}];
 const Q=[
 {k:"gen",w:"para quem?",t:"Você procura perfumes masculinos, femininos ou unissex?",o:[["Masculinos","m"],["Femininos","f"],["Unissex","u"],["Tanto faz","t"]]},
@@ -113,9 +117,10 @@ if(p.sit.includes(A.sit)){s+=2;why.push(R.sit[A.sit])}
 if(p.sen.includes(A.sen)){s+=3;why.push(R.sen[A.sen])}
 if(p.cl.includes(A.cl)){s+=2;why.push(R.cl[A.cl])}else if(p.cl.includes("todo")){s+=1}
 if(p.pe.includes(A.pe)){s+=2;why.push(R.pe[A.pe])}
+if(A.gen==="f"&&p.g==="f")s+=3;
 return{p,s,why}}
 function result(){
-const pool=P.filter(p=>A.gen==="t"||(A.gen==="m"?true:p.g==="u"));
+const pool=P.filter(p=>A.gen==="t"||(A.gen==="m"?p.g!=="f":A.gen==="f"?p.g!=="m":p.g==="u"));
 let r=pool.map(score);
 r.sort((a,b)=>b.s-a.s||(A.nivel==="iniciante"?a.p.pr-b.p.pr:0));
 r=r.slice(0,3);
@@ -123,7 +128,7 @@ const intro={iniciante:"Para quem está começando, escolhemos os que são fáce
 gosto:"Você sabe o que gosta, só falta o nome. Estes três combinam com o que você respondeu.",
 tenho:"Para quem já tem perfumes, estes três podem somar à sua coleção sem repetir o que você já conhece.",
 expert:"Você conhece notas e famílias, então olhe as notas de cada um e compare com o seu repertório."}[A.nivel];
-const fem=A.gen==="f"?"<br><br>Os femininos estão chegando. Por enquanto, estes três são unissex e funcionam bem em qualquer pele.":"";
+const fem="";
 const fim="Comece por um e teste na pele. Se quiser montar um kit, a partir de 6 decants o desconto é de 5%, e de 12, 10%.";
 ev('quiz_complete',{gen:A.gen,nivel:A.nivel,sit:A.sit,sen:A.sen,cl:A.cl,pe:A.pe,top1:r[0].p.n});
 paint("#F4F5F1","#15181C");
